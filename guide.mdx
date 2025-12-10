@@ -1,0 +1,182 @@
+---
+title: Using Crawl4AI
+description: Learn how to implement core crawling functionalities and integrate with AI workflows.
+---
+
+## Overview
+
+Crawl4AI provides a flexible framework for web crawling tailored to AI applications. You extract data from websites efficiently, handle JavaScript-rendered content, and structure outputs for large language models. Start with basic crawling and scale to production pipelines.
+
+<Columns cols={3}>
+  <Card title="Basic Crawling" icon="download" href="#">
+    Fetch HTML from static sites quickly.
+  </Card>
+  <Card title="JavaScript Handling" icon="play" href="#">
+    Render dynamic content with browsers.
+  </Card>
+  <Card title="Structured Extraction" icon="database" href="#">
+    Parse JSON, tables, and schemas for AI.
+  </Card>
+</Columns>
+
+## Getting Started
+
+Install Crawl4AI and run your first crawl in minutes.
+
+<Steps>
+  <Step title="Install" icon="package">
+    Use pip to add the library:
+
+    <CodeGroup tabs="pip,conda">
+      ```bash
+      pip install crawl4ai
+      ```
+      ```bash
+      conda install -c conda-forge crawl4ai
+      ```
+    </CodeGroup>
+  </Step>
+
+  <Step title="Basic Crawl" icon="globe">
+    Import and crawl a URL:
+
+    ```python
+    from crawl4ai import WebCrawler
+
+    crawler = WebCrawler()
+    result = crawler.crawl("https://example.com")
+    print(result.html)
+    ```
+  </Step>
+
+  <Step title="Run Pipeline" icon="rocket">
+    Save extracted content:
+
+    ```python
+    result.save_to_file("output.html")
+    ```
+  </Step>
+</Steps>
+
+<Callout kind="tip">
+  Set `max_retries=3` in `WebCrawler()` for unreliable networks.
+</Callout>
+
+## Core Crawling Methods and Parameters
+
+Control crawling with parameters like `timeout`, `user_agent`, and `proxy`.
+
+```python
+crawler = WebCrawler(
+    timeout=30,
+    user_agent="Mozilla/5.0 (compatible; Crawl4AI)",
+    proxy="http://proxy.example.com:8080"
+)
+result = crawler.crawl("https://news.example.com", js_code="window.scrollTo(0, document.body.scrollHeight);")
+```
+
+Use `<ParamField>` for detailed specs:
+
+<ParamField path="url" param-type="string" required="true">
+  Target URL to crawl.
+</ParamField>
+
+<ParamField query="hook" param-type="string" required="false">
+  Custom JavaScript hook selector.
+</ParamField>
+
+<ParamField header="Authorization" param-type="string" required="false">
+  Bearer token for protected sites.
+</ParamField>
+
+## Handling Dynamic Websites and JavaScript
+
+Dynamic sites require browser rendering. Choose between lightweight hooks or full browsers.
+
+<Tabs>
+  <Tab title="Playwright (Recommended)" icon="chrome">
+    Render JavaScript fully:
+
+    ```python
+    crawler = WebCrawler()
+    result = crawler.crawl(
+        "https://dynamic.example.com",
+        browser_type="playwright",
+        headless=True,
+        wait_for="div.content-loaded"
+    )
+    ```
+  </Tab>
+
+  <Tab title="Custom JS Hook" icon="code">
+    Inject scripts without full browser:
+
+    ```python
+    result = crawler.crawl(
+        "https://spa.example.com",
+        js_code="""
+        document.querySelectorAll('button.load-more').forEach(btn => btn.click());
+        await new Promise(r => setTimeout(r, 2000));
+        """
+    )
+    ```
+  </Tab>
+</Tabs>
+
+## Extracting Structured Data for AI Models
+
+Transform raw HTML into JSON schemas for LLMs.
+
+```python
+result = crawler.crawl("https://products.example.com", extraction_strategy="structured")
+structured_data = result.extracted_content  # JSON array of products
+```
+
+Example output:
+
+```json
+[
+  {
+    "name": "Widget Pro",
+    "price": "$29.99",
+    "features": ["Fast", "Scalable"]
+  }
+]
+```
+
+## Building Scalable Data Pipelines
+
+Combine crawlers into async pipelines for high volume.
+
+```python
+import asyncio
+from crawl4ai import AsyncWebCrawler
+
+async def pipeline(urls):
+    crawler = AsyncWebCrawler()
+    tasks = [crawler.crawl(url) for url in urls]
+    results = await asyncio.gather(*tasks)
+    return [r.cleaned_html for r in results]
+
+urls = ["https://site1.com", "https://site2.com"]
+data = asyncio.run(pipeline(urls))
+```
+
+```mermaid
+graph TD
+    A[Input URLs] --> B[Async Crawler]
+    B --> C[JS Rendering]
+    C --> D[Data Extraction]
+    D --> E[AI Pipeline]
+    E --> F[LLM Training]
+```
+
+<Expandable title="Advanced Pipeline Config" default-open="false">
+  Customize with multiprocessing:
+
+  ```python
+  crawler = WebCrawler(concurrency=10, cache=True)
+  ```
+</Expandable>
+
+Scale to thousands of pages by tuning `concurrency` and enabling caching. Integrate outputs directly into vector stores or fine-tuning datasets.

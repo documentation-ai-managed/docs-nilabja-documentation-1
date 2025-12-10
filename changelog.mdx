@@ -1,0 +1,139 @@
+---
+title: Changelog
+description: Track the evolution of Crawl4AI with detailed release notes and updates.
+---
+
+## Overview
+
+Stay updated with the latest releases of Crawl4AI, your open-source web crawling framework for AI applications. You find detailed notes on new features, improvements, bug fixes, and breaking changes below. Check the tags on each release to quickly identify impact areas.
+
+<Callout kind="info">
+  Subscribe to our GitHub releases for notifications on new versions.
+</Callout>
+
+## v0.5.0 - Latest Release
+
+<Update label="2024-10-15" description="v0.5.0" tags={["feature", "improvement"]}>
+
+## New Features
+
+- Added support for real-time streaming extraction with WebSocket integration.
+- Introduced `AsyncCrawler` class for parallel crawling sessions.
+
+<CodeGroup tabs="Python">
+  ```python
+  from crawl4ai import AsyncCrawler
+
+  async def main():
+      async with AsyncCrawler() as crawler:
+          result = await crawler.arun(url="https://example.com")
+          print(result.markdown)
+
+  import asyncio
+  asyncio.run(main())
+  ```
+</CodeGroup>
+
+## Improvements
+
+- Enhanced JS rendering speed by `>30%` using optimized browser pools.
+- Better error handling for network timeouts.
+
+## Bug Fixes
+
+- Fixed memory leaks in long-running crawl sessions.
+- Resolved CSS selector extraction failures on dynamic sites.
+
+</Update>
+
+## v0.4.0
+
+<Update label="2024-09-20" description="v0.4.0" tags={["breaking", "feature"]}>
+
+<Callout kind="danger">
+  Breaking: `CrawlerConfig` renamed to `CrawlConfig`. Update your imports.
+</Callout>
+
+## New Features
+
+- Built-in LLM chunking for extracted content.
+- Support for custom extraction strategies via hooks.
+
+## Improvements
+
+- Reduced dependency footprint by `25%`.
+- Added progress bars for batch crawls.
+
+## Bug Fixes
+
+- Patched XPath parsing issues with malformed HTML.
+
+</Update>
+
+## v0.3.0
+
+<Update label="2024-08-10" description="v0.3.0" tags={["feature", "bugfix"]}>
+
+## New Features
+
+- Initial media extraction (images, videos).
+- Proxy rotation for large-scale crawls.
+
+## Bug Fixes
+
+- Fixed concurrent session crashes.
+- Corrected URL normalization edge cases.
+
+</Update>
+
+## Contribution Guidelines
+
+Help shape Crawl4AI by contributing code, documentation, or feedback. You start by forking the repository and following these steps.
+
+<Steps>
+  <Step title="Fork and Clone" icon="git-branch">
+    Fork on GitHub, then clone your fork:
+
+    ```bash
+    git clone https://github.com/your-username/crawl4ai.git
+    cd crawl4ai
+    ```
+  </Step>
+  <Step title="Set Up Environment" icon="settings">
+    Install dependencies and create a virtual environment:
+
+    ```bash
+    python -m venv venv
+    source venv/bin/activate  # On Windows: venv\Scripts\activate
+    pip install -e ".[dev]"
+    ```
+  </Step>
+  <Step title="Run Tests" icon="test-tube">
+    Verify changes with the test suite:
+
+    ```bash
+    pytest tests/ --cov=crawl4ai
+    ```
+  </Step>
+  <Step title="Submit Pull Request" icon="git-pull-request">
+    Push to a feature branch and open a PR against `main`.
+  </Step>
+</Steps>
+
+<Columns cols={3}>
+  <Card title="Report a Bug" icon="bug" href="https://github.com/crawl4ai/crawl4ai/issues/new?template=bug_report.md">
+    Found an issue? File a detailed bug report.
+  </Card>
+  <Card title="Request a Feature" icon="sparkles" href="https://github.com/crawl4ai/crawl4ai/discussions/new?category=ideas">
+    Suggest new functionality.
+  </Card>
+  <Card title="Join Community" icon="users" href="https://discord.gg/crawl4ai" target="_blank">
+    Discuss on Discord. cta="Join Now"
+  </Card>
+</Columns>
+
+<Expandable title="Advanced Contribution Topics" default-open="false">
+
+Review our [code of conduct](https://github.com/crawl4ai/crawl4ai/blob/main/CODE_OF_CONDUCT.md) and [style guide](https://github.com/crawl4ai/crawl4ai/blob/main/STYLE_GUIDE.md) before submitting.
+
+</Expandable>

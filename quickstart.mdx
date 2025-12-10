@@ -1,0 +1,160 @@
+---
+title: Quickstart Guide
+description: Get up and running with Crawl4AI in minutes, including installation and your first crawl.
+---
+
+## Overview
+
+Crawl4AI lets you build fast, scalable web crawling pipelines for AI applications. You extract clean, structured data from websites to train LLMs, power agents, or process real-time feeds. Start with this guide to install the framework and run your first crawl.
+
+<Callout kind="tip">
+  Ensure Python 3.9+ is installed. Crawl4AI works on macOS, Windows, and Linux.
+</Callout>
+
+## Installation
+
+Install Crawl4AI using pip. For production pipelines, create a virtual environment first.
+
+<Tabs>
+  <Tab title="pip (Recommended)" icon="package">
+    <Steps>
+      <Step title="Create virtual environment" icon="folder">
+        ```bash
+        python -m venv crawl4ai-env
+        ```
+      </Step>
+      <Step title="Activate environment" icon="play">
+        <Tabs>
+          <Tab title="macOS/Linux" icon="apple">
+            ```bash
+            source crawl4ai-env/bin/activate
+            ```
+          </Tab>
+          <Tab title="Windows" icon="monitor">
+            ```bash
+            crawl4ai-env\Scripts\activate
+            ```
+          </Tab>
+        </Tabs>
+      </Step>
+      <Step title="Install Crawl4AI" icon="download">
+        ```bash
+        pip install crawl4ai
+        ```
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="conda" icon="code">
+    ```bash
+    conda create -n crawl4ai python=3.11
+    conda activate crawl4ai
+    pip install crawl4ai
+    ```
+  </Tab>
+</Tabs>
+
+Verify installation:
+
+```bash
+python -c "import crawl4ai; print(crawl4ai.__version__)"
+```
+
+## Your First Crawl
+
+Create a basic script to crawl a webpage. Crawl4AI extracts clean HTML, markdown, and media by default.
+
+<CodeGroup tabs="Async,Synchronous">
+  ```python
+  import asyncio
+  from crawl4ai import AsyncWebCrawler
+
+  async def simple_crawl():
+      async with AsyncWebCrawler() as crawler:
+          result = await crawler.arun(url="https://example.com")
+          print(result.markdown[:300])  # First 300 chars of cleaned markdown
+
+  if __name__ == "__main__":
+      asyncio.run(simple_crawl())
+  ```
+  ```python
+  from crawl4ai import WebCrawler
+
+  crawler = WebCrawler()
+  result = crawler.run(url="https://example.com")
+  print(result.markdown[:300])  # First 300 chars of cleaned markdown
+  ```
+</CodeGroup>
+
+Run the script:
+
+```bash
+python first_crawl.py
+```
+
+You get structured output with `markdown`, `html`, `links`, `media`, and more.
+
+<Callout kind="success">
+  Success! Your first crawl extracts AI-ready data in seconds.
+</Callout>
+
+## Basic Configuration for AI Pipelines
+
+Customize crawls for LLM training or agent workflows. Set hooks for preprocessing or use JS rendering.
+
+```python
+async def configured_crawl():
+    async with AsyncWebCrawler(verbose=True) as crawler:
+        result = await crawler.arun(
+            url="https://news.ycombinator.com",
+            js_code="""// Custom JS for dynamic content
+            window.scrollTo(0, document.body.scrollHeight);""",
+            bypass_cache=True,
+        )
+        return result
+
+# Integrate with your pipeline
+# cleaned_data = result.markdown
+# llm_prompt = f"Analyze: {cleaned_data}"
+```
+
+Key options:
+
+| Option          | Purpose                          | Example Value          |
+|-----------------|----------------------------------|-----------------------|
+| `verbose`       | Enable detailed logging          | `True`                |
+| `js_code`       | Execute custom JavaScript        | Scroll or wait script |
+| `bypass_cache`  | Fresh crawl each time            | `True`                |
+| `word_count_threshold` | Filter short content     | `50`                  |
+
+<Expandable title="Advanced: Custom Extraction Schema" default-open="false">
+  Define schemas for structured JSON output:
+
+  ```python
+  schema = {
+      "title": {"selector": "h1"},
+      "summary": {"selector": ".summary p:first-child"},
+  }
+  result = await crawler.arun(url="...", extraction_schema=schema)
+  ```
+</Expandable>
+
+## Next Steps
+
+<Columns cols={3}>
+  <Card title="Deep Dives" icon="book-open" href="/docs/advanced-crawling">
+    Explore hooks, proxies, and distributed crawling.
+  </Card>
+  <Card title="Integrations" icon="link" href="/docs/integrations">
+    Connect with LangChain, LlamaIndex, or vector stores.
+  </Card>
+  <Card title="Examples" icon="code" href="/docs/examples">
+    Full pipelines for RAG and agent training.
+  </Card>
+</Columns>
+
+```mermaid
+graph LR
+    A[Start Crawl] --> B[Extract & Clean]
+    B --> C[AI Pipeline]
+    C --> D[LLM Training<br/>Agents<br/>RAG]
+```

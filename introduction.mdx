@@ -1,0 +1,126 @@
+---
+title: Introduction to Crawl4AI
+description: Discover Crawl4AI, an open-source web crawling framework built for AI applications, enabling fast and scalable data pipelines for LLM training and intelligent agents.
+---
+
+## Overview
+
+Crawl4AI empowers you to build high-performance web crawling pipelines tailored for AI workloads. You extract structured data from websites at scale, process it in real-time, and feed it directly into large language models or intelligent agents. This open-source framework handles millions of pages efficiently, with built-in support for JavaScript rendering, media extraction, and custom cleaning strategies.
+
+<Columns cols={3}>
+  <Card title="Lightning Fast" icon="zap" href="/docs/performance">
+    Crawl `<100ms` per page with asynchronous processing and optimized selectors.
+  </Card>
+  <Card title="AI-Native" icon="cpu" href="/docs/features">
+    Seamless integration with LLMs for on-the-fly extraction and summarization.
+  </Card>
+  <Card title="Fully Customizable" icon="settings" href="/docs/customization">
+    Extend with hooks, filters, and plugins for your unique data needs.
+  </Card>
+</Columns>
+
+## Key Use Cases
+
+Crawl4AI shines in AI-driven scenarios. Choose the right approach based on your goals.
+
+<Tabs>
+  <Tab title="LLM Training" icon="brain">
+    Gather diverse web datasets for fine-tuning models.
+
+    ```python
+    from crawl4ai import AsyncWebCrawler
+
+    async def train_dataset():
+        crawler = AsyncWebCrawler()
+        results = await crawler.arun(url="https://news.example.com")
+        # Extract clean text for LLM training
+        dataset = [result.cleaned_html for result in results]
+    ```
+
+    <Callout kind="tip">
+      Use the `cleaned_html` field to remove noise automatically.
+    </Callout>
+  </Tab>
+  <Tab title="Intelligent Agents" icon="bot">
+    Power real-time agents with fresh web data.
+
+    ```javascript
+    import { Crawl4AI } from 'crawl4ai';
+
+    const crawler = new Crawl4AI();
+    const result = await crawler.crawl('https://api.example.com/data');
+    agent.process(result.extracted_content);
+    ```
+
+    Extract structured JSON for agent decision-making.
+  </Tab>
+  <Tab title="RAG Pipelines" icon="database">
+    Build retrieval-augmented generation systems.
+
+    Integrate with vector stores like Pinecone or Weaviate for instant search.
+  </Tab>
+</Tabs>
+
+## Open-Source Benefits
+
+Join a vibrant community that accelerates your development. You benefit from:
+
+- **Rapid Iteration**: Weekly releases with cutting-edge features.
+- **Community Plugins**: Extend functionality via GitHub marketplace.
+- **Transparency**: Audit every line of code for security.
+
+<Callout kind="success">
+  Star us on GitHub to stay updated: [github.com/crawl4ai/crawl4ai](https://github.com/crawl4ai/crawl4ai).
+</Callout>
+
+## Getting Started
+
+Launch your first crawl in minutes.
+
+<Steps>
+  <Step title="Install" icon="download">
+    <CodeGroup tabs="Python,Node.js">
+      ```bash
+      pip install crawl4ai
+      ```
+      ```bash
+      npm install crawl4ai
+      ```
+    </CodeGroup>
+  </Step>
+  <Step title="Basic Crawl" icon="play">
+    ```python
+    from crawl4ai import WebCrawler
+
+    crawler = WebCrawler()
+    result = crawler.crawl("https://example.com")
+    print(result.extracted_content)
+    ```
+  </Step>
+  <Step title="Scale Up" icon="trending-up">
+    Use `AsyncWebCrawler` for concurrent crawling of multiple URLs.
+  </Step>
+</Steps>
+
+```mermaid
+graph LR
+    A[Start: Target URL] --> B[Crawl & Render JS]
+    B --> C[Extract Structured Data]
+    C --> D[Clean & Filter]
+    D --> E[Output to LLM/Agent]
+```
+
+<Expandable title="Advanced Configuration" default-open="false">
+  Customize with `extraction_schema` for precise JSON output:
+
+  ```python
+  schema = {
+      "type": "object",
+      "properties": {
+          "title": {"type": "string"},
+          "price": {"type": "number"}
+      }
+  }
+  result = crawler.crawl(url, extraction_schema=schema)
+  ```
+</Expandable>

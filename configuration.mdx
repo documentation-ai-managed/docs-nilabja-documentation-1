@@ -1,0 +1,148 @@
+---
+title: Configuration Options
+description: Customize Crawl4AI to fit your specific needs, from performance tuning to advanced features.
+---
+
+## Overview
+
+Tailor Crawl4AI to your exact requirements using environment variables, custom hooks, and scaling options. You control concurrency, caching, and integration points to optimize for high-throughput crawls or AI pipelines. Start with basic settings and extend to advanced middleware for seamless LangChain compatibility.
+
+<Callout kind="tip">
+  Set environment variables in your shell or `.env` file before running crawls. Restart your application after changes take effect.
+</Callout>
+
+<Columns cols={3}>
+  <Card title="Environment Variables" icon="settings" href="#environment-variables">
+    Tune performance with simple key-value pairs.
+  </Card>
+  <Card title="Custom Hooks" icon="hook" href="#custom-hooks">
+    Inject logic at key crawl stages.
+  </Card>
+  <Card title="Scaling & Integrations" icon="trending-up" href="#scaling">
+    Handle massive datasets and AI frameworks.
+  </Card>
+</Columns>
+
+## Environment Variables
+
+Configure core behavior without code changes. Use these to adjust concurrency, timeouts, and output formats.
+
+| Variable | Type | Default | Description |
+|----------|------|---------|-------------|
+| `CRAWL4AI_CONCURRENCY` | int | 5 | Maximum parallel requests. Increase for faster crawls on multi-core systems. |
+| `CRAWL4AI_TIMEOUT` | int | 30 | Request timeout in seconds. Set higher for slow sites. |
+| `CRAWL4AI_CACHE_ENABLED` | bool | true | Enable response caching to avoid redundant fetches. |
+| `CRAWL4AI_OUTPUT_FORMAT` | string | json | Output as `json` or `markdown`. |
+
+```bash
+# Example .env file
+export CRAWL4AI_CONCURRENCY=20
+export CRAWL4AI_TIMEOUT=60
+export CRAWL4AI_CACHE_ENABLED=true
+```
+
+<Callout kind="alert">
+  High `CRAWL4AI_CONCURRENCY` values (>50) may trigger rate limits on target sites. Monitor and adjust dynamically.
+</Callout>
+
+## Custom Hooks and Middleware
+
+Extend Crawl4AI with hooks for preprocessing URLs, post-processing responses, or custom error handling. Hooks run at lifecycle stages like `before_fetch`, `after_fetch`, and `on_error`.
+
+<Steps>
+  <Step title="Define Hook" icon="code">
+    Create a Python class inheriting from `BaseHook`.
+
+````python
+from crawl4ai import BaseHook
+
+class CustomPreprocessHook(BaseHook):
+    def before_fetch(self, url: str) -> str:
+        # Add query params for personalization
+        return f"{url}?user-agent=custom-crawler"
+````
+
+  </Step>
+  <Step title="Register Hook" icon="settings">
+    Pass hooks to the crawler instance.
+
+````python
+crawler = AsyncWebCrawler(hooks=[CustomPreprocessHook()])
+````
+
+  </Step>
+  <Step title="Run Crawl" icon="play">
+    Execute with your custom logic applied.
+
+````python
+result = await crawler.arun(url="https://example.com")
+print(result.markdown)
+````
+
+  </Step>
+</Steps>
+
+## Scaling for Large-Scale Crawls
+
+For production-scale operations, enable distributed mode and persistent storage.
+
+<Tabs>
+  <Tab title="Single Node" icon="server">
+    ```python
+    crawler = AsyncWebCrawler(
+        concurrency=50,
+        cache_mode="aggressive"
+    )
+    ```
+  </Tab>
+  <Tab title="Distributed (Redis)" icon="database">
+    ```python
+    crawler = AsyncWebCrawler(
+        distributed=True,
+        redis_url="redis://localhost:6379"
+    )
+    ```
+  </Tab>
+  <Tab title="High Volume" icon="trending-up">
+    <CodeGroup tabs="Python,Bash">
+```python
+# Python: Batch processing
+urls = ["site1.com", "site2.com"] * 1000
+results = await crawler.arun_many(urls)
+```
+```bash
+# Bash: Scale via env
+CRAWL4AI_CONCURRENCY=100 python crawl_script.py
+```
+    </CodeGroup>
+  </Tab>
+</Tabs>
+
+<Expandable title="Advanced Scaling Options" default-open="false">
+  Set `session_pool_size=100` for connection reuse. Use `js_code_execution=true` sparingly—it slows crawls by 5x but enables dynamic content.
+</Expandable>
+
+## Integration with LangChain
+
+Connect Crawl4AI directly to LangChain for RAG pipelines. Install `crawl4ai[langchain]` and use the loader.
+
+```python
+from langchain_community.document_loaders import Crawl4AILoader
+
+loader = Crawl4AILoader(
+    url="https://example.com",
+    crawler_kwargs={"concurrency": 10}
+)
+docs = loader.load()
+```
+
+This fetches, cleans, and chunks content automatically, ready for embeddings and retrieval.
+
+<Columns cols={2}>
+  <Card title="LangChain Quickstart" icon="book-open" href="https://python.langchain.com/docs/">
+    Full integration guide.
+  </Card>
+  <Card title="Example Repo" icon="github" href="https://github.com/unclecode/crawl4ai" target="_blank">
+    See real-world RAG setups.
+  </Card>
+</Columns>
